@@ -1,5 +1,5 @@
 import './App.css'
-import { useCallback, useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 
 import { Input } from '@/components/ui/input'
 import { Select, type SelectOption } from '@/components/ui/select'
