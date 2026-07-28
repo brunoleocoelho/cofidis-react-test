@@ -4,14 +4,14 @@ import { Slot } from "@radix-ui/react-slot"
 import { cn } from "@/lib/utils"
 
 interface LoadingProps extends React.HTMLAttributes<HTMLDivElement> {
-  loading: boolean
-  customText: string
+  loading?: boolean
+  customText?: string
   asChild?: boolean
 }
 
 function Loading({
-  loading,
-  customText,
+  loading = true,
+  customText = "Loading...",
   asChild = false,
   className,
   ...props
