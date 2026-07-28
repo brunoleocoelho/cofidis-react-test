@@ -4,6 +4,7 @@ import { useEffect, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import useFetchCreditSimulator from "@/hooks/useFetchCreditSimulator";
+import { calculateMonthlyPayment } from "@/utils/calculateMonthlyPayment";
 import {
   creditSimulatorSchema,
   CreditSimulatorFormValues,
@@ -65,10 +66,9 @@ function useCreditSimulator(
     }
   }, [value, months, isValid, isFetching]);
 
-  const monthly = useMemo(() => {
-    if (!months || !isValid) return 0;
-    return (value * 1.05) / months;
-  }, [months, value, isValid]);
+  const monthly = useMemo(() => (
+    calculateMonthlyPayment(value, months, isValid)
+  ), [months, value, isValid]);
 
   const clampedValue = useMemo(() => {
     const numericValue = Number(value);
