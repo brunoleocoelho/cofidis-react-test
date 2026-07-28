@@ -22,7 +22,7 @@ function CreditSimulatorPage() {
   } = useCreditSimulator();
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-background">
+    <div className="flex flex-col items-center justify-center bg-background">
       <h1 className="mb-8 text-3xl font-bold text-foreground">Credit Simulator</h1>
 
       {!limits ? (

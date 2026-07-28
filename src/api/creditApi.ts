@@ -1,4 +1,5 @@
 import { API_BASE_URL } from './index';
+import mockApi from './mockApi';
 
 export interface ILimits {
   min: number
@@ -7,7 +8,7 @@ export interface ILimits {
 }
 
 const CREDIT_API_URLS = {
-  limits: '/api/credit/limits'
+  limits: '/limits'
 } as const;
 
 /**
@@ -19,7 +20,10 @@ const creditApi = {
     if (!response.ok) {
       throw new Error('Failed to fetch credit limits');
     }
-    return response.json();
+    const data = await response.json();
+
+    // Simulate a delay of 2 seconds before returning the data
+    return mockApi(data) as Promise<ILimits>;
   }
 };
 
