@@ -11,6 +11,7 @@
     "mock": "json-server db.json -p 3001"
   },
   "dependencies": {
+    "@hookform/resolvers": "^5.5.7",
     "@radix-ui/react-slot": "1.1.2",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
@@ -19,7 +20,8 @@
     "react-dom": "^19.0.0",
     "react-hook-form": "^7.83.0",
     "tailwind-merge": "3.2.0",
-    "tw-animate-css": "1.2.5"
+    "tw-animate-css": "1.2.5",
+    "yup": "^1.7.1"
   },
   "devDependencies": {
     "@eslint/js": "^9.21.0",
