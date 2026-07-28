@@ -12,6 +12,7 @@ function CreditSimulatorPage() {
   const {
     limits,
     clampedValue,
+    isFetching,
     isValid,
     monthly,
     currencyOptions,
@@ -24,8 +25,8 @@ function CreditSimulatorPage() {
     <div className="flex flex-col items-center justify-center bg-background">
       <h1 className="mb-8 text-3xl font-bold text-foreground">Credit Simulator</h1>
 
-      {!limits ? (
-        <Loading loading={!limits} customText="Loading range..." />
+      {!limits || isFetching ? (
+        <Loading customText="Loading range..." />
       ) : (
         <form className="mx-auto max-w-xl space-y-6 rounded-3xl border border-border bg-card/80 p-8 shadow-xl"
         >

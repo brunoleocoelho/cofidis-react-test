@@ -1,8 +1,9 @@
-import creditApi, { ILimits } from "@/api/creditApi";
+import { ILimits } from "@/api/creditApi";
 import { SelectOption } from "@/components/ui/select";
-import { useState, useEffect, useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
+import useFetchCreditSimulator from "@/hooks/useFetchCreditSimulator";
 import {
   creditSimulatorSchema,
   CreditSimulatorFormValues,
@@ -15,7 +16,7 @@ import {
 function useCreditSimulator(
   initiallimits?: ILimits
 ) {
-  const [limits, setLimits] = useState<ILimits | null>(initiallimits ?? null);
+  const { limits, isFetching, isFetched } = useFetchCreditSimulator(initiallimits);
   const schema = useMemo(() => creditSimulatorSchema(limits), [limits]);
 
   const {
@@ -32,18 +33,37 @@ function useCreditSimulator(
     },
   });
 
-  useEffect(() => {
-    const fetchLimits = async () => {
-      const data = await creditApi.getLimits();
-      setLimits(data)
-      setValue("value", data.min, { shouldValidate: true });
-    }
-
-    fetchLimits();
-  }, [setValue]);
-
   const value = watch("value") ?? 0;
   const months = watch("months") ?? 3;
+
+  useEffect(() => {
+    if (!limits) return;
+    setValue("value", limits.min, { shouldValidate: true });
+  }, [limits, setValue]);
+  
+  // Load values from localStorage on initial render
+  useEffect(() => {
+    if (!isFetched) return;
+    if (!limits) return;
+
+    const localStorageValue = localStorage.getItem("creditSimulator");
+    if (!localStorageValue) return;
+    
+    const { value, months} = JSON.parse(localStorageValue) as CreditSimulatorFormValues;
+
+    if (value >= limits?.min && value <= limits?.max) {
+      setValue("value", value, { shouldValidate: true });
+    }
+    if (months >= 3 && months <= 12) {
+      setValue("months", months, { shouldValidate: true });
+    }
+  }, [limits, isFetched, setValue]);
+
+  useEffect(() => {
+    if (isValid && !isFetching) {
+      localStorage.setItem("creditSimulator", JSON.stringify({ value, months }));
+    }
+  }, [value, months, isValid, isFetching]);
 
   const monthly = useMemo(() => {
     if (!months || !isValid) return 0;
@@ -68,6 +88,7 @@ function useCreditSimulator(
 
   return {
     limits,
+    isFetching,
     clampedValue,
     monthly,
     currencyOptions,
