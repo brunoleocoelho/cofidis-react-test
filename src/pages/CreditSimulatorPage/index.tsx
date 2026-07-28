@@ -11,14 +11,13 @@ import useCreditSimulator from '@/hooks/useCreditSimulator';
 function CreditSimulatorPage() {
   const {
     limits,
-    value,
     clampedValue,
-    isValidValue,
+    isValid,
     monthly,
-    months,
     currencyOptions,
-    handleInputChange,
-    setMonths,
+    setValue,
+    getValues,
+    errors,
   } = useCreditSimulator();
 
   return (
@@ -28,24 +27,28 @@ function CreditSimulatorPage() {
       {!limits ? (
         <Loading loading={!limits} customText="Loading range..." />
       ) : (
-        <div className="mx-auto max-w-xl space-y-6 rounded-3xl border border-border bg-card/80 p-8 shadow-xl">
+        <form className="mx-auto max-w-xl space-y-6 rounded-3xl border border-border bg-card/80 p-8 shadow-xl"
+        >
           <div className="grid gap-6 sm:grid-cols-[1fr_180px]">
             <div className="space-y-2 text-left">
               <p className="text-sm font-medium text-foreground">Selected amount</p>
               <Input
                 type="text"
-                value={value}
-                onChange={handleInputChange}
                 aria-label="Selected amount"
                 className="w-full"
                 placeholder={`${limits.min} - ${limits.max} ${limits.currency.toUpperCase()}`}
+                value={getValues("value")}
+                onChange={(e) => setValue("value", Number(e.target.value), { shouldValidate: true })}
               />
-              <p className="text-xs text-muted-foreground color-red-500">
-                {!isValidValue && `Value must be between ${limits.min} and ${limits.max}.`}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                Type a value between {limits.min} and {limits.max}.
-              </p>
+              {errors.value?.message || !isValid ? (
+                <p className="text-xs text-red-500">
+                  {errors.value?.message ?? (!isValid && `Value must be between ${limits.min} and ${limits.max}.`)}
+                </p>
+              ) : (
+                <p className="text-xs text-muted-foreground">
+                  Type a value between {limits.min} and {limits.max}.
+                </p>
+              )}
             </div>
           </div>
 
@@ -59,27 +62,25 @@ function CreditSimulatorPage() {
             <Slider
               min={limits.min}
               max={limits.max}
-              value={String(clampedValue)}
-              onChange={handleInputChange}
               aria-label="Amount slider"
+              value={getValues("value")}
+              onChange={(e) => setValue("value", Number(e.target.value), { shouldValidate: true })}
             />
           </div>
 
           <div className="space-y-2 text-left">
-            <p className="text-sm font-medium text-foreground">Currency</p>
+            <p className="text-sm font-medium text-foreground">Months</p>
             <Select
               options={currencyOptions}
-              value={months}
-              onChange={(event) => {
-                setMonths(event.target.value as unknown as number)
-              }}
+              value={getValues("months")}
+              onChange={(e) => setValue("months", Number(e.target.value), { shouldValidate: true })}
             />
           </div>
 
-          <div className="space-y-2 text-left">
+          <div className="space-y-2 text-left text-[22px] font-semibold">
             Pagamento Mensal: {monthly?.toFixed(2)} {limits.currency.toUpperCase()}
           </div>
-        </div>
+        </form>
       )}
 
     </div>
